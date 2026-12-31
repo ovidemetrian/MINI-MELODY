@@ -39,6 +39,7 @@ input,textarea{user-select:text;-webkit-user-select:text}
 .b{min-height:38px;padding:0 9px;white-space:nowrap}
 .b:active,#tabs button:active{transform:translateY(2px) scale(.97);box-shadow:0 0 0 2px #04071699,inset 0 3px 6px #000a}
 .b[aria-pressed=true],#tabs [aria-selected=true]{background:radial-gradient(120% 90% at 50% 12%,#ffd873,#f4b322 55%,#d98a0c);color:#241500;box-shadow:0 0 0 2px #04071699,inset 0 1.5px 1px #ffffffa0,inset 0 -3px 5px #7d430080,0 0 14px #f4b32299}
+button{touch-action:manipulation;-webkit-touch-callout:none}
 .b:disabled{opacity:.38}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
 #p-inst .b,#p-song .b,#p-feel .b,#p-send .b{padding:0 6px;white-space:normal}
@@ -74,7 +75,7 @@ input[type=range]::-moz-range-track{height:10px;border-radius:9px;background:#04
 input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:#f4b322}
 p{margin:0;font-size:14px;align-self:center}
 /* the three keys, set like a game pad */
-#keys{position:relative}
+#keys{position:relative;isolation:isolate}#keys,#head,#stage{will-change:transform}
 .key{position:absolute;width:78px;height:78px;padding:0;border:0;border-radius:50%;color:#fff;font:700 14px/1 "Space Grotesk",sans-serif;cursor:pointer;display:grid;place-content:center;justify-items:center;gap:6px;text-shadow:0 1px 2px #0009;
   background:radial-gradient(75% 60% at 50% 20%,var(--h),var(--m) 60%,var(--l));box-shadow:0 0 0 5px #060a1c,0 0 0 6px #ffffff2e,inset 0 2px 2px #ffffff4d,inset 0 -7px 10px #0007,0 9px 14px #000a;transition:transform .07s,box-shadow .07s}
 .key svg{width:22px;height:22px;filter:drop-shadow(0 1px 1px #0008)}

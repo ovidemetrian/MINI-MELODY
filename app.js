@@ -149,7 +149,8 @@ const swell=pass=>S.climb?.6+.4*Math.min(1,pass/Math.max(1,S.tracks.filter(t=>!t
 let playing=false,pos=0,pass=0,nextT=0,tm,vis=[];
 function ensure(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();live=graph(ac)}if(ac.state!=="running")ac.resume();return ac}
 function tick(){
-  while(nextT<ac.currentTime+.14){
+  const late=ac.currentTime-nextT;if(late>.12){const st=15/S.bpm,k=Math.ceil(late/st);nextT+=k*st;for(let i=0;i<k;i++)if(++pos>=STEPS()){pos=0;pass++;if((S.climb||S.song)&&pass>=passes(S.song))pass=0}vis=[]}
+  while(nextT<ac.currentTime+(document.hidden?1.6:.14)){
     const st=15/S.bpm;if(pos>=STEPS())pos=0;
     const at=Math.max(ac.currentTime+.002,nextT+swingAt(pos));
     const k=partAt(pass,S.song);
@@ -198,6 +199,7 @@ function view(){
   document.documentElement.style.setProperty("--vw",W1/K+"px");document.documentElement.style.setProperty("--vh",H1/K+"px");fit();
 }
 addEventListener("resize",view);
+document.addEventListener("visibilitychange",()=>{if(playing){if(!document.hidden&&ac.state!=="running")ac.resume();tick()}if(!document.hidden)view()});
 const inApp=["fullscreen","standalone"].some(m=>matchMedia(`(display-mode:${m})`).matches);
 $("full").hidden=inApp||!document.documentElement.requestFullscreen;
 $("full").onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else{await document.documentElement.requestFullscreen({navigationUI:"hide"});await screen.orientation.lock("landscape")}}catch{if(!document.fullscreenElement)say("Full screen is not available here")}};
@@ -278,20 +280,29 @@ const clock=()=>{const x=Math.round(passes()*STEPS()*15/S.bpm);return Math.floor
 const opt=(el,list)=>{el.replaceChildren(...list.map(([v,t])=>new Option(t,v)))};
 const label=(t,i)=>t.inst==="sample"&&t.sname?t.sname:INST[t.inst][0];
 function btn(txt,on,fn,c,cls=""){const b=document.createElement("button");b.className="b "+cls;b.textContent=txt;b.setAttribute("aria-pressed",!!on);if(c)b.style.setProperty("--c",c);b.onclick=fn;return b}
-function bars(){$("bars").replaceChildren(...Array.from({length:S.bars},(_,i)=>btn(i+1,i===bar,()=>{bar=i;hold=playing;bars();draw()})))}
+/* keep the buttons that are already on screen and only change what is different, so none disappears under a finger */
+function put(box,list){
+  list.forEach((n,i)=>{const o=box.children[i];if(!o){box.append(n);return}
+    if(o.textContent!==n.textContent)o.textContent=n.textContent;if(o.className!==n.className)o.className=n.className;
+    for(const a of["aria-pressed","aria-label","style"]){const v=n.getAttribute(a);if(v===null)o.removeAttribute(a);else if(o.getAttribute(a)!==v)o.setAttribute(a,v)}
+    if(o.disabled!==n.disabled)o.disabled=n.disabled;o.onclick=n.onclick});
+  while(box.children.length>list.length)box.lastElementChild.remove();
+}
+function bars(){put($("bars"),[...Array.from({length:S.bars},(_,i)=>btn(i+1,i===bar,()=>{bar=i;hold=playing;bars();draw()}))])}
 function parts(){
-  $("parts").replaceChildren(...PN.map((n,i)=>btn("Part "+n,i===S.part,()=>{setPart(i);hold=false;ui();save()},null,partUsed(i)?"":"empty")));
-  $("adds").replaceChildren(...PN.map((n,i)=>{const b=btn("+ "+n,false,()=>{if(S.order.length>=16)return say("16 is the longest order");mark();S.order.push(i);ui();save()});b.disabled=!partUsed(i);return b}));
-  $("order").replaceChildren(...S.order.map((k,i)=>{const b=btn(PN[k],false,()=>{if(S.order.length<2)return say("A song needs at least one part");mark();S.order.splice(i,1);ui();save()},COL[k]);b.setAttribute("aria-label","Part "+PN[k]+", tap to take it out");return b}));
+  put($("parts"),[...PN.map((n,i)=>btn("Part "+n,i===S.part,()=>{setPart(i);hold=false;ui();save()},null,partUsed(i)?"":"empty"))]);
+  put($("adds"),[...PN.map((n,i)=>{const b=btn("+ "+n,false,()=>{if(S.order.length>=16)return say("16 is the longest order");mark();S.order.push(i);ui();save()});b.disabled=!partUsed(i);return b})]);
+  put($("order"),[...S.order.map((k,i)=>{const b=btn(PN[k],false,()=>{if(S.order.length<2)return say("A song needs at least one part");mark();S.order.splice(i,1);ui();save()},COL[k]);b.setAttribute("aria-label","Part "+PN[k]+", tap to take it out");return b})]);
 }
 function ui(){
   if(zoom>S.bars)zoom=S.bars;$("zoom").textContent=VB()+(VB()>1?" bars":" bar");
   parts();$("songon").textContent=S.song?"Play: whole song":"Play: only this part";$("songon").setAttribute("aria-pressed",S.song);$("copya").disabled=S.part===0;$("copya").textContent=S.part?"Copy A into "+PN[S.part]:"Copy A";$("fill").textContent="Write part "+PN[S.part];
   $("space").value=S.space;$("songlen").textContent="Song length "+clock()+(S.climb?", with Climb on":"");
   sel=Math.min(sel,S.tracks.length-1);bar=Math.min(bar,S.bars-1);const t=T(),dr=t.inst==="drums";
-  $("chips").replaceChildren(...S.tracks.map((x,i)=>btn(label(x),i===sel,()=>{sel=i;ui()},COL[i%8])));
-  const cur=$("chips").children[sel];if(cur)$("chips").scrollLeft=cur.offsetLeft-$("chips").offsetLeft-40;
-  $("slots").replaceChildren(...S.tracks.map((x,i)=>btn(label(x),i===sel,()=>{sel=i;ui()},COL[i%8],x.mute?"off":"")),...(S.tracks.length<MAXT?[btn("+ Add",false,()=>{mark();const have=S.tracks.map(t=>t.inst);S.tracks.push(mk(["guitar","flute","strings","piano","bell","accordion","cimbalom","brass","pad","lead","bass","drums","organ"].find(k=>!have.includes(k))||"lead"));sel=S.tracks.length-1;ui();save()})]:[]));
+  put($("chips"),[...S.tracks.map((x,i)=>btn(label(x),i===sel,()=>{sel=i;ui()},COL[i%8]))]);
+  for(const id of["chips","slots"]){const c=$(id).children[sel],b=id==="chips"?$(id):$("p-inst");if(!c||!b.clientHeight)continue;const y=c.getBoundingClientRect(),z=b.getBoundingClientRect(),rot=innerWidth<innerHeight&&Math.abs(new DOMMatrix(getComputedStyle(document.body).transform).b)>.1;
+    const top=(rot?z.right-y.right:y.top-z.top)/K,bot=(rot?y.left-z.left:z.bottom-y.bottom)/K;if(top<0)b.scrollTop+=top-6;else if(bot<0)b.scrollTop-=bot-6}
+  put($("slots"),[...S.tracks.map((x,i)=>btn(label(x),i===sel,()=>{sel=i;ui()},COL[i%8],x.mute?"off":"")),...(S.tracks.length<MAXT?[btn("+ Add",false,()=>{mark();const have=S.tracks.map(t=>t.inst);S.tracks.push(mk(["guitar","flute","strings","piano","bell","accordion","cimbalom","brass","pad","lead","bass","drums","organ"].find(k=>!have.includes(k))||"lead"));sel=S.tracks.length-1;ui();save()})]:[])]);
   bars();$("inst").value=t.inst;$("vol").value=t.vol;$("echo").value=t.echo;$("tone").value=t.tone;$("base").value=t.base;
   $("basewrap").hidden=t.inst!=="sample";$("padwrap").hidden=!dr;$("mute").textContent=t.mute?"Unmute":"Mute";$("mute").setAttribute("aria-pressed",t.mute);
   $("load").textContent=dr?"Load on this pad":t.sname?"Load":"Load";
