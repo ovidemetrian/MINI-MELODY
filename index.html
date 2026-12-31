@@ -55,6 +55,13 @@ p{margin:0;font-size:14px}
 .red{background:#74091c;--d:#3d030d}.yel{background:linear-gradient(#f4b322,#d97a06);--d:#7d4300}.blu{background:#0d2a78;--d:#05123a}
 #msg{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;max-width:92vw;padding:10px 16px;border-radius:10px;background:#fff;color:#0b1230;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
 #msg.show{opacity:1}
+/* phone on its side: the same square, scaled to the height, title on the left, keys on the right */
+#app.side{width:100%;padding:0 12px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-content:center;align-items:center;gap:16px}
+.side h1{justify-self:end;text-align:right}
+.side #hold{width:calc(396px*var(--k));height:calc(396px*var(--k))}
+.side #stage{width:396px;height:396px;transform:scale(var(--k));transform-origin:0 0}
+.side #keys{grid-template-columns:1fr;width:min(100%,170px);gap:16px;padding-top:28px}
+.side .key{height:56px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -62,7 +69,7 @@ p{margin:0;font-size:14px}
 <div class="ovi-warmcool" aria-hidden="true"><div class="blob a"></div><div class="blob b"></div><div class="blob c"></div><div class="rays"></div><span class="spark" style="left:12%;top:18%"></span><span class="spark" style="left:28%;top:78%;animation-delay:1.3s"></span><span class="spark" style="left:66%;top:63%;animation-delay:.7s"></span><span class="spark" style="left:84%;top:24%;animation-delay:2.9s"></span></div>
 <main id="app">
 <h1>Mini Melody</h1>
-<div id="stage">
+<div id="hold"><div id="stage">
  <div id="tabs" role="tablist"><button role="tab" data-p="melody">Melody</button><button role="tab" data-p="inst">Sounds</button><button role="tab" data-p="song">Song</button><button role="tab" data-p="feel">Style</button><button role="tab" data-p="send">Send</button></div>
  <section class="page" id="p-melody">
   <div id="chips"></div>
@@ -109,7 +116,7 @@ p{margin:0;font-size:14px}
   <div class="row"><button class="b" id="copy">Copy note for Claude</button><button class="b" id="openmid">Open a MIDI file</button></div>
   <p>To make it a full song: tap Copy note for Claude and paste it in your Claude chat. Your melody travels inside it.</p>
  </section>
-</div>
+</div></div>
 <div id="keys"><button class="key red" id="stop">Stop</button><button class="key yel" id="play">Play</button><button class="key blu" id="idea">Idea</button></div>
 </main>
 <input type="file" id="fs" accept="audio/*" hidden><input type="file" id="fm" accept=".mid,.midi,audio/midi,audio/x-midi" hidden>

@@ -182,9 +182,12 @@ function draw(){
   if(playing&&head>=bar*16&&head<bar*16+16){g2.fillStyle="#ffffff40";g2.fillRect(LW+(head-bar*16)*cw,0,cw,H)}
 }
 function frame(){if(!playing)return;const now=ac.currentTime;let h=head,k=S.part;while(vis.length&&vis[0][0]<=now)[,h,k]=vis.shift();if(S.song&&k!==S.part&&!drag){setPart(k);parts();draw()}if(h!==head){head=h;if(!drag&&(head>>4)!==bar&&!hold){bar=head>>4;bars()}draw()}requestAnimationFrame(frame)}
-const gro=new ResizeObserver(()=>{const r=cv.getBoundingClientRect();if(!r.width)return;const d=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;g2.setTransform(d,0,0,d,0,0);draw()});gro.observe(cv);
+const gro=new ResizeObserver(()=>{const r=cv.getBoundingClientRect();if(!r.width)return;const d=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;g2.setTransform(d,0,0,d,0,0);draw()});gro.observe(cv);
 let drag=null,hold=false;
-const at=e=>{const r=cv.getBoundingClientRect(),q=Math.floor((e.clientX-r.left-LW)/((W-LW)/16));return{q:Math.max(0,Math.min(15,q)),r:Math.max(0,Math.min(7,7-Math.floor((e.clientY-r.top)/(H/8)))),lab:e.clientX-r.left<LW}};
+const at=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;return{q:Math.max(0,Math.min(15,Math.floor((x-LW)/((W-LW)/16)))),r:Math.max(0,Math.min(7,7-Math.floor(y/(H/8)))),lab:x<LW}};
+/* on its side */
+function turn(){const h=innerHeight,side=innerWidth>h&&h<600;$("app").classList.toggle("side",side);$("app").style.setProperty("--k",Math.min(1.4,(h-16)/396))}
+addEventListener("resize",turn);turn();
 cv.addEventListener("pointerdown",e=>{e.preventDefault();const t=T(),a=at(e),s=bar*16+a.q;if(a.lab){tap(t,pOf(t,a.r));return}
   cv.setPointerCapture(e.pointerId);const hit=t.notes.find(n=>rowOf(t,n)===a.r&&s>=n.s&&s<n.s+n.l);mark();
   if(hit)drag={n:hit,old:true,q:s,moved:false};else{const n={s,l:1,p:pOf(t,a.r)};t.notes.push(n);drag={n,q:s,moved:false};tap(t,n.p)}draw()});
