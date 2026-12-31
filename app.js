@@ -157,55 +157,56 @@ function tick(){
     vis.push([nextT,pos,k]);nextT+=st;if(++pos>=STEPS()){pos=0;pass++;if((S.climb||S.song)&&pass>=passes(S.song))pass=0}
   }
 }
-function play(){ensure();if(playing){halt();return}playing=true;pos=0;pass=0;vis=[];nextT=ac.currentTime+.06;S.tracks.forEach(t=>setCh(live,t));tick();tm=setInterval(tick,30);$("play").classList.add("on");$("play").textContent="Playing";requestAnimationFrame(frame)}
-function halt(){playing=false;clearInterval(tm);$("play").classList.remove("on");$("play").textContent="Play";if(live){const o=live;o.out.gain.setTargetAtTime(0,ac.currentTime,.02);setTimeout(()=>o.out.disconnect(),200);live=graph(ac)}head=-1;draw()}
+function play(){ensure();if(playing){halt();return}playing=true;pos=0;pass=0;vis=[];nextT=ac.currentTime+.06;S.tracks.forEach(t=>setCh(live,t));tick();tm=setInterval(tick,30);$("play").classList.add("on");requestAnimationFrame(frame)}
+function halt(){playing=false;clearInterval(tm);$("play").classList.remove("on");light(-1);if(live){const o=live;o.out.gain.setTargetAtTime(0,ac.currentTime,.02);setTimeout(()=>o.out.disconnect(),200);live=graph(ac)}head=-1;draw()}
 function retune(){if(live)live.rv.gain.value=S.space*.9;if(live)S.tracks.forEach(t=>live.ch[t.id]&&setCh(live,t))}
 function tap(t,p){ensure();if(!playing)voice(live,t,{p},ac.currentTime+.01,.25)}
 
 /* ---------- the grid ---------- */
-const cv=$("grid"),g2=cv.getContext("2d");let head=-1,W=0,H=0,LW=34,R=8,wide=false,zoom=2;
-const VB=()=>wide?Math.min(zoom,S.bars):1, V0=()=>Math.floor(bar/VB())*VB();
+const cv=$("grid"),g2=cv.getContext("2d");let K=1,head=-1,W=0,H=0,LW=34,R=8,zoom=2;
+const VB=()=>Math.min(zoom,S.bars), V0=()=>Math.floor(bar/VB())*VB();
 const rowOf=(t,n)=>t.inst==="drums"?n.p:degOf(n.p)-homeDeg(t)-t.win;
 const pOf=(t,r)=>t.inst==="drums"?r:pitchOf(homeDeg(t)+t.win+r);
 const nm=p=>KEYS[((p%12)+12)%12]+(Math.floor(p/12)-1);
 function draw(){
   if(!W)return;const t=T(),dr=t.inst==="drums",n=sc().length,vb=VB(),v0=V0()*16,C=16*vb,c=COL[sel%8];
-  R=wide&&!dr?Math.max(8,Math.min(2*n+1,Math.floor(H/20))):8;
+  R=!dr?Math.max(8,Math.min(2*n+1,Math.floor(H/20))):8;
   const cw=(W-LW)/C,rh=H/R,gap=cw<14?.5:1;g2.clearRect(0,0,W,H);
   g2.font="600 12px 'Space Grotesk',sans-serif";g2.textBaseline="middle";
   for(let r=0;r<R;r++){const y=H-(r+1)*rh,root=!dr&&(((homeDeg(t)+t.win+r)%n)+n)%n===0;
-    for(let q=0;q<C;q++){g2.fillStyle=root?"#ffffff2b":(q>>2)%2?"#ffffff0d":"#ffffff1a";g2.fillRect(LW+q*cw+gap,y+gap,cw-2*gap,rh-2*gap)}
+    for(let q=0;q<C;q++){g2.fillStyle=root?"#ffffff2b":(q>>2)%2?"#ffffff0d":"#ffffff1a";g2.beginPath();g2.roundRect(LW+q*cw+gap,y+gap,cw-2*gap,rh-2*gap,Math.min(5,cw/4));g2.fill()}
     g2.fillStyle=root?"#ffd23f":"#ffffffcc";g2.fillText(dr?["Kick","Snr","Clap","Hat","Open","Tom","Cow","Shk"][r]:nm(pOf(t,r)),2,y+rh/2)}
   if(vb>1){g2.fillStyle="#ffffff80";for(let b=1;b<vb;b++)g2.fillRect(LW+b*16*cw-1,0,2,H);g2.fillStyle="#f4b322";g2.fillRect(LW+(bar*16-v0)*cw,0,16*cw,3)}
   let hi=0,lo=0;
   for(const k of t.notes){const r=rowOf(t,k),a=k.s-v0,e=a+k.l;if(k.s>=STEPS()||e<=0||a>=C)continue;if(r>=R){hi++;continue}if(r<0){lo++;continue}
     const x0=Math.max(0,a),x1=Math.min(C,e),y=H-(r+1)*rh,on=playing&&head>=k.s&&head<k.s+k.l;
-    g2.fillStyle=on?"#fff":c;g2.beginPath();g2.roundRect(LW+x0*cw+gap,y+2,(x1-x0)*cw-2*gap,rh-4,Math.min(5,cw/3));g2.fill();
+    g2.fillStyle=on?"#fff":c;g2.beginPath();g2.roundRect(LW+x0*cw+gap,y+2,(x1-x0)*cw-2*gap,rh-4,Math.min(8,cw/2.4,rh/2.4));g2.fill();g2.fillStyle="#ffffff59";g2.beginPath();g2.roundRect(LW+x0*cw+gap+cw*.2,y+4,(x1-x0)*cw-2*gap-cw*.4,Math.max(2,rh*.16),2);g2.fill();
     if(!dr&&pitchOf(degOf(k.p))!==k.p){g2.fillStyle="#070b1e";g2.beginPath();g2.arc(LW+x0*cw+cw/2,y+rh/2,Math.min(3,cw/4),0,7);g2.fill()}}
   g2.fillStyle=c;if(hi){g2.beginPath();g2.moveTo(W/2-9,12);g2.lineTo(W/2+9,12);g2.lineTo(W/2,4);g2.fill()}if(lo){g2.beginPath();g2.moveTo(W/2-9,H-9);g2.lineTo(W/2+9,H-9);g2.lineTo(W/2,H-1);g2.fill()}
   if(playing&&head>=v0&&head<v0+C){g2.fillStyle="#ffffff40";g2.fillRect(LW+(head-v0)*cw,0,cw,H)}
 }
-function frame(){if(!playing)return;const now=ac.currentTime;let h=head,k=S.part;while(vis.length&&vis[0][0]<=now)[,h,k]=vis.shift();if(S.song&&k!==S.part&&!drag){setPart(k);parts();draw()}if(h!==head){head=h;if(!drag&&(head>>4)!==bar&&!hold){bar=head>>4;bars()}draw()}requestAnimationFrame(frame)}
-const gro=new ResizeObserver(()=>{if(!cv.clientWidth)return;const d=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;g2.setTransform(d,0,0,d,0,0);draw()});gro.observe(cv);
+function frame(){if(!playing)return;const now=ac.currentTime;let h=head,k=S.part;while(vis.length&&vis[0][0]<=now)[,h,k]=vis.shift();if(S.song&&k!==S.part&&!drag){setPart(k);parts();draw()}if(h!==head){head=h;light(Math.floor((h%16)*12/16));if(!drag&&(head>>4)!==bar&&!hold){bar=head>>4;bars()}draw()}requestAnimationFrame(frame)}
+function fit(){if(!cv.clientWidth)return;const d=(devicePixelRatio||1)*K;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;g2.setTransform(d,0,0,d,0,0);draw()}
+const gro=new ResizeObserver(()=>fit());gro.observe(cv);
 let drag=null,hold=false;
 const at=e=>{const x=e.offsetX,y=e.offsetY,c=16*VB();return{q:Math.max(0,Math.min(c-1,Math.floor((x-LW)/((W-LW)/c)))),r:Math.max(0,Math.min(R-1,R-1-Math.floor(y/(H/R)))),lab:x<LW}};
-/* upright stays upright; the corner icon opens the wide desk */
-let full=false;
+/* always on its side, and the same handheld at every size: the layout is 360 to 430 tall, then scaled to the screen */
 function view(){
-  const w=innerWidth,h=innerHeight,phone=Math.min(w,h)<600&&matchMedia("(pointer:coarse)").matches,b=document.body;
-  const rot=wide?(w<h?90:0):phone&&w>h?(((screen.orientation?.angle??90)===270)?90:-90):0,[vw,vh]=rot?[h,w]:[w,h];
-  b.classList.toggle("wide",wide);b.style.cssText=rot?`position:fixed;left:0;top:0;width:${vw}px;height:${vh}px;transform-origin:0 0;transform:${rot>0?`translateX(${w}px)`:`translateY(${h}px)`} rotate(${rot}deg)`:"";
-  for(const[k,v]of[["--vw",vw],["--vh",vh]])document.documentElement.style.setProperty(k,v+"px");
-  $("turn").setAttribute("aria-label",wide?"Back to upright":"Turn sideways");
+  const w=innerWidth,h=innerHeight,rot=w<h&&(w<700||matchMedia("(pointer:coarse)").matches),W1=rot?h:w,H1=rot?w:h;
+  K=H1<360?H1/360:H1>430?H1/430:1;if(W1/K<800)K=W1/800;
+  document.body.style.cssText=`position:fixed;left:0;top:0;width:${W1/K}px;height:${H1/K}px;transform-origin:0 0;transform:${rot?`translateX(${w}px) rotate(90deg) `:""}scale(${K})`;
+  document.documentElement.style.setProperty("--vw",W1/K+"px");document.documentElement.style.setProperty("--vh",H1/K+"px");fit();
 }
-async function setWide(on){
-  wide=on;const phone=matchMedia("(pointer:coarse)").matches;
-  if(phone){try{if(on){await document.documentElement.requestFullscreen({navigationUI:"hide"});full=true;await screen.orientation.lock("landscape")}else{full=false;screen.orientation?.unlock?.();if(document.fullscreenElement)await document.exitFullscreen()}}catch{}}
-  view();ui();
-}
-$("turn").onclick=()=>setWide(!wide);
-document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&full){full=false;wide=false;view();ui()}});
 addEventListener("resize",view);
+const inApp=["fullscreen","standalone"].some(m=>matchMedia(`(display-mode:${m})`).matches);
+$("full").hidden=inApp||!document.documentElement.requestFullscreen;
+$("full").onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else{await document.documentElement.requestFullscreen({navigationUI:"hide"});await screen.orientation.lock("landscape")}}catch{if(!document.fullscreenElement)say("Full screen is not available here")}};
+document.addEventListener("fullscreenchange",()=>{$("full").textContent=document.fullscreenElement?"Exit full":"Full screen";view()});
+/* the name is the special key: twelve letters, twelve notes */
+const LET=[...document.querySelectorAll("#name12 span")],TUNE=[0,2,4,7,4,2,0,5,4,2,1,0];let tuneT=[];
+const light=i=>LET.forEach((e,k)=>e.classList.toggle("lit",k===i));
+$("name12").onclick=()=>{ensure();tuneT.forEach(clearTimeout);tuneT=[];const v={id:"name",inst:"bell",vol:.95,echo:.4,tone:.95},n=sc().length,g=.17;
+  TUNE.forEach((d,i)=>{const p=pitchOf(5*n+(n===5?[0,1,2,5,2,1,0,3,2,1,1,0][i]:d));voice(live,v,{p},ac.currentTime+.05+i*g,.3);tuneT.push(setTimeout(()=>light(i),50+i*g*1000))});tuneT.push(setTimeout(()=>light(-1),50+12*g*1000+250))};
 $("zoom").onclick=()=>{zoom=zoom===1?2:zoom===2?4:1;if(zoom>S.bars)zoom=1;ui()};
 cv.addEventListener("pointerdown",e=>{e.preventDefault();const t=T(),a=at(e),s=V0()*16+a.q;if(!a.lab&&s>>4!==bar){bar=s>>4;bars()}if(a.lab){tap(t,pOf(t,a.r));return}
   cv.setPointerCapture(e.pointerId);const hit=t.notes.find(n=>rowOf(t,n)===a.r&&s>=n.s&&s<n.s+n.l);mark();
@@ -277,9 +278,9 @@ const clock=()=>{const x=Math.round(passes()*STEPS()*15/S.bpm);return Math.floor
 const opt=(el,list)=>{el.replaceChildren(...list.map(([v,t])=>new Option(t,v)))};
 const label=(t,i)=>t.inst==="sample"&&t.sname?t.sname:INST[t.inst][0];
 function btn(txt,on,fn,c,cls=""){const b=document.createElement("button");b.className="b "+cls;b.textContent=txt;b.setAttribute("aria-pressed",!!on);if(c)b.style.setProperty("--c",c);b.onclick=fn;return b}
-function bars(){$("bars").replaceChildren(...Array.from({length:S.bars},(_,i)=>btn(wide?i+1:"Bar "+(i+1),i===bar,()=>{bar=i;hold=playing;bars();draw()})))}
+function bars(){$("bars").replaceChildren(...Array.from({length:S.bars},(_,i)=>btn(i+1,i===bar,()=>{bar=i;hold=playing;bars();draw()})))}
 function parts(){
-  $("parts").replaceChildren(...PN.map((n,i)=>btn(partUsed(i)?"Part "+n:n+": empty",i===S.part,()=>{setPart(i);hold=false;ui();save()})));
+  $("parts").replaceChildren(...PN.map((n,i)=>btn("Part "+n,i===S.part,()=>{setPart(i);hold=false;ui();save()},null,partUsed(i)?"":"empty")));
   $("adds").replaceChildren(...PN.map((n,i)=>{const b=btn("+ "+n,false,()=>{if(S.order.length>=16)return say("16 is the longest order");mark();S.order.push(i);ui();save()});b.disabled=!partUsed(i);return b}));
   $("order").replaceChildren(...S.order.map((k,i)=>{const b=btn(PN[k],false,()=>{if(S.order.length<2)return say("A song needs at least one part");mark();S.order.splice(i,1);ui();save()},COL[k]);b.setAttribute("aria-label","Part "+PN[k]+", tap to take it out");return b}));
 }
