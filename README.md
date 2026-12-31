@@ -1,4 +1,4 @@
-# Mini Melody
+# Little Melody
 
 **A phone-first music sequencer.** Add instruments, tap a small melody, and take it out as MIDI or WAV.
 

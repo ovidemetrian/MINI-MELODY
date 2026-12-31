@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mini Melody code -> MIDI file.   python3 code2mid.py code.txt song.mid
+"""Little Melody code -> MIDI file.   python3 code2mid.py code.txt song.mid
 Header: MM1 bpm swing bars climb repeat order. Then one line per instrument, then "end <check>".
 A note is 4 characters: step (0-f), pitch (2, base 36), length (base 62). "/" splits bars, ";" splits parts A-D, "=" repeats the bar before."""
 import sys, struct
