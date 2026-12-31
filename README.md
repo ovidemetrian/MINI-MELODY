@@ -11,6 +11,8 @@
 - **The name is a key:** press *Little Melody* and it plays one, a note for every letter, in your key.
 - **Sounds:** up to twelve instruments, from rolling bass, synth lead, warm pad, bell, piano, guitar, cimbalom, accordion, organ, strings, brass, pan flute and drums. Load a sample or record one with the microphone: the app trims the silence and finds its note.
 - **Song:** four parts, A to D, put in any order and repeated into a full piece.
+- **Sing:** a karaoke page. The words light up syllable by syllable, your voice is recorded over the band and mixed with it into one WAV. *Clap test* measures the delay of the phone.
+- **Hum:** hum or whistle, and the app writes the notes for the instrument you chose.
 - **Style:** three starting points (Rolling 77, Slow climb, Oravița), six scales including Romanian minor, speed, swing and space.
 - **Climb:** the instruments join one at a time until the full band is playing.
 - **Idea:** writes a new part for the instrument you are on.
