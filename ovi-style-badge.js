@@ -27,7 +27,7 @@
   // the words: MADE BY OVI -> OVI STYLE 🫴 -> back, on a 9-second loop
   function show() {
     var bw = b.querySelector(".bw"), bt = b.querySelector(".bt"), b1 = b.querySelector(".b1"), b2 = b.querySelector(".b2"), b3 = b.querySelector(".b3");
-    var w1 = b1.getBoundingClientRect().width, w2 = b2.getBoundingClientRect().width, w3 = b3.getBoundingClientRect().width;
+    var w1 = b1.offsetWidth, w2 = b2.offsetWidth, w3 = b3.offsetWidth;  // offsetWidth: right even when the page is turned
     if (!w1 || !bt.animate) return;
     bw.style.width = Math.ceil(Math.max(w1 + w2, w2 + w3)) + "px";
     [bt, b1, b3].forEach(function (el) { el.getAnimations && el.getAnimations().forEach(function (a) { a.cancel(); }); });

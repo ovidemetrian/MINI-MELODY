@@ -163,35 +163,54 @@ function retune(){if(live)live.rv.gain.value=S.space*.9;if(live)S.tracks.forEach
 function tap(t,p){ensure();if(!playing)voice(live,t,{p},ac.currentTime+.01,.25)}
 
 /* ---------- the grid ---------- */
-const cv=$("grid"),g2=cv.getContext("2d");let head=-1,W=0,H=0,LW=34;
+const cv=$("grid"),g2=cv.getContext("2d");let head=-1,W=0,H=0,LW=34,R=8,wide=false,zoom=2;
+const VB=()=>wide?Math.min(zoom,S.bars):1, V0=()=>Math.floor(bar/VB())*VB();
 const rowOf=(t,n)=>t.inst==="drums"?n.p:degOf(n.p)-homeDeg(t)-t.win;
 const pOf=(t,r)=>t.inst==="drums"?r:pitchOf(homeDeg(t)+t.win+r);
 const nm=p=>KEYS[((p%12)+12)%12]+(Math.floor(p/12)-1);
 function draw(){
-  if(!W)return;const t=T(),cw=(W-LW)/16,rh=H/8,c=COL[sel%8],n=sc().length;g2.clearRect(0,0,W,H);
+  if(!W)return;const t=T(),dr=t.inst==="drums",n=sc().length,vb=VB(),v0=V0()*16,C=16*vb,c=COL[sel%8];
+  R=wide&&!dr?Math.max(8,Math.min(2*n+1,Math.floor(H/20))):8;
+  const cw=(W-LW)/C,rh=H/R,gap=cw<14?.5:1;g2.clearRect(0,0,W,H);
   g2.font="600 12px 'Space Grotesk',sans-serif";g2.textBaseline="middle";
-  for(let r=0;r<8;r++){const y=H-(r+1)*rh,root=t.inst!=="drums"&&(((homeDeg(t)+t.win+r)%n)+n)%n===0;
-    for(let q=0;q<16;q++){g2.fillStyle=root?"#ffffff2b":(q>>2)%2?"#ffffff0d":"#ffffff1a";g2.fillRect(LW+q*cw+1,y+1,cw-2,rh-2)}
-    g2.fillStyle=root?"#ffd23f":"#ffffffcc";g2.fillText(t.inst==="drums"?["Kick","Snr","Clap","Hat","Open","Tom","Cow","Shk"][r]:nm(pOf(t,r)),2,y+rh/2)}
+  for(let r=0;r<R;r++){const y=H-(r+1)*rh,root=!dr&&(((homeDeg(t)+t.win+r)%n)+n)%n===0;
+    for(let q=0;q<C;q++){g2.fillStyle=root?"#ffffff2b":(q>>2)%2?"#ffffff0d":"#ffffff1a";g2.fillRect(LW+q*cw+gap,y+gap,cw-2*gap,rh-2*gap)}
+    g2.fillStyle=root?"#ffd23f":"#ffffffcc";g2.fillText(dr?["Kick","Snr","Clap","Hat","Open","Tom","Cow","Shk"][r]:nm(pOf(t,r)),2,y+rh/2)}
+  if(vb>1){g2.fillStyle="#ffffff80";for(let b=1;b<vb;b++)g2.fillRect(LW+b*16*cw-1,0,2,H);g2.fillStyle="#f4b322";g2.fillRect(LW+(bar*16-v0)*cw,0,16*cw,3)}
   let hi=0,lo=0;
-  for(const k of t.notes){const r=rowOf(t,k),a=k.s-bar*16,e=a+k.l;if(e<=0||a>=16)continue;if(r>7){hi++;continue}if(r<0){lo++;continue}
-    const x0=Math.max(0,a),x1=Math.min(16,e),y=H-(r+1)*rh,on=playing&&head>=k.s&&head<k.s+k.l;
-    g2.fillStyle=on?"#fff":c;g2.beginPath();g2.roundRect(LW+x0*cw+1.5,y+2,(x1-x0)*cw-3,rh-4,5);g2.fill();
-    if(t.inst!=="drums"&&pitchOf(degOf(k.p))!==k.p){g2.fillStyle="#070b1e";g2.beginPath();g2.arc(LW+x0*cw+cw/2,y+rh/2,3,0,7);g2.fill()}}
-  g2.fillStyle=c;if(hi){g2.beginPath();g2.moveTo(W/2-9,9);g2.lineTo(W/2+9,9);g2.lineTo(W/2,1);g2.fill()}if(lo){g2.beginPath();g2.moveTo(W/2-9,H-9);g2.lineTo(W/2+9,H-9);g2.lineTo(W/2,H-1);g2.fill()}
-  if(playing&&head>=bar*16&&head<bar*16+16){g2.fillStyle="#ffffff40";g2.fillRect(LW+(head-bar*16)*cw,0,cw,H)}
+  for(const k of t.notes){const r=rowOf(t,k),a=k.s-v0,e=a+k.l;if(k.s>=STEPS()||e<=0||a>=C)continue;if(r>=R){hi++;continue}if(r<0){lo++;continue}
+    const x0=Math.max(0,a),x1=Math.min(C,e),y=H-(r+1)*rh,on=playing&&head>=k.s&&head<k.s+k.l;
+    g2.fillStyle=on?"#fff":c;g2.beginPath();g2.roundRect(LW+x0*cw+gap,y+2,(x1-x0)*cw-2*gap,rh-4,Math.min(5,cw/3));g2.fill();
+    if(!dr&&pitchOf(degOf(k.p))!==k.p){g2.fillStyle="#070b1e";g2.beginPath();g2.arc(LW+x0*cw+cw/2,y+rh/2,Math.min(3,cw/4),0,7);g2.fill()}}
+  g2.fillStyle=c;if(hi){g2.beginPath();g2.moveTo(W/2-9,12);g2.lineTo(W/2+9,12);g2.lineTo(W/2,4);g2.fill()}if(lo){g2.beginPath();g2.moveTo(W/2-9,H-9);g2.lineTo(W/2+9,H-9);g2.lineTo(W/2,H-1);g2.fill()}
+  if(playing&&head>=v0&&head<v0+C){g2.fillStyle="#ffffff40";g2.fillRect(LW+(head-v0)*cw,0,cw,H)}
 }
 function frame(){if(!playing)return;const now=ac.currentTime;let h=head,k=S.part;while(vis.length&&vis[0][0]<=now)[,h,k]=vis.shift();if(S.song&&k!==S.part&&!drag){setPart(k);parts();draw()}if(h!==head){head=h;if(!drag&&(head>>4)!==bar&&!hold){bar=head>>4;bars()}draw()}requestAnimationFrame(frame)}
-const gro=new ResizeObserver(()=>{const r=cv.getBoundingClientRect();if(!r.width)return;const d=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;g2.setTransform(d,0,0,d,0,0);draw()});gro.observe(cv);
+const gro=new ResizeObserver(()=>{if(!cv.clientWidth)return;const d=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;g2.setTransform(d,0,0,d,0,0);draw()});gro.observe(cv);
 let drag=null,hold=false;
-const at=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;return{q:Math.max(0,Math.min(15,Math.floor((x-LW)/((W-LW)/16)))),r:Math.max(0,Math.min(7,7-Math.floor(y/(H/8)))),lab:x<LW}};
-/* on its side */
-function turn(){const h=innerHeight,side=innerWidth>h&&h<600;$("app").classList.toggle("side",side);$("app").style.setProperty("--k",Math.min(1.4,(h-16)/396))}
-addEventListener("resize",turn);turn();
-cv.addEventListener("pointerdown",e=>{e.preventDefault();const t=T(),a=at(e),s=bar*16+a.q;if(a.lab){tap(t,pOf(t,a.r));return}
+const at=e=>{const x=e.offsetX,y=e.offsetY,c=16*VB();return{q:Math.max(0,Math.min(c-1,Math.floor((x-LW)/((W-LW)/c)))),r:Math.max(0,Math.min(R-1,R-1-Math.floor(y/(H/R)))),lab:x<LW}};
+/* upright stays upright; the corner icon opens the wide desk */
+let full=false;
+function view(){
+  const w=innerWidth,h=innerHeight,phone=Math.min(w,h)<600&&matchMedia("(pointer:coarse)").matches,b=document.body;
+  const rot=wide?(w<h?90:0):phone&&w>h?(((screen.orientation?.angle??90)===270)?90:-90):0,[vw,vh]=rot?[h,w]:[w,h];
+  b.classList.toggle("wide",wide);b.style.cssText=rot?`position:fixed;left:0;top:0;width:${vw}px;height:${vh}px;transform-origin:0 0;transform:${rot>0?`translateX(${w}px)`:`translateY(${h}px)`} rotate(${rot}deg)`:"";
+  for(const[k,v]of[["--vw",vw],["--vh",vh]])document.documentElement.style.setProperty(k,v+"px");
+  $("turn").setAttribute("aria-label",wide?"Back to upright":"Turn sideways");
+}
+async function setWide(on){
+  wide=on;const phone=matchMedia("(pointer:coarse)").matches;
+  if(phone){try{if(on){await document.documentElement.requestFullscreen({navigationUI:"hide"});full=true;await screen.orientation.lock("landscape")}else{full=false;screen.orientation?.unlock?.();if(document.fullscreenElement)await document.exitFullscreen()}}catch{}}
+  view();ui();
+}
+$("turn").onclick=()=>setWide(!wide);
+document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&full){full=false;wide=false;view();ui()}});
+addEventListener("resize",view);
+$("zoom").onclick=()=>{zoom=zoom===1?2:zoom===2?4:1;if(zoom>S.bars)zoom=1;ui()};
+cv.addEventListener("pointerdown",e=>{e.preventDefault();const t=T(),a=at(e),s=V0()*16+a.q;if(!a.lab&&s>>4!==bar){bar=s>>4;bars()}if(a.lab){tap(t,pOf(t,a.r));return}
   cv.setPointerCapture(e.pointerId);const hit=t.notes.find(n=>rowOf(t,n)===a.r&&s>=n.s&&s<n.s+n.l);mark();
-  if(hit)drag={n:hit,old:true,q:s,moved:false};else{const n={s,l:1,p:pOf(t,a.r)};t.notes.push(n);drag={n,q:s,moved:false};tap(t,n.p)}draw()});
-cv.addEventListener("pointermove",e=>{if(!drag)return;const t=T(),a=at(e),s=bar*16+a.q;if(s!==drag.q)drag.moved=true;if(t.inst!=="drums"&&drag.moved)drag.n.l=Math.max(1,s-drag.n.s+1);else if(t.inst==="drums"&&!drag.old&&!t.notes.some(n=>n.s===s&&n.p===drag.n.p))t.notes.push({s,l:1,p:drag.n.p});
+  if(hit)drag={n:hit,old:true,q:s,v:V0()*16,moved:false};else{const n={s,l:1,p:pOf(t,a.r)};t.notes.push(n);drag={n,q:s,v:V0()*16,moved:false};tap(t,n.p)}draw()});
+cv.addEventListener("pointermove",e=>{if(!drag)return;const t=T(),a=at(e),s=drag.v+a.q;if(s!==drag.q)drag.moved=true;if(t.inst!=="drums"&&drag.moved)drag.n.l=Math.max(1,s-drag.n.s+1);else if(t.inst==="drums"&&!drag.old&&!t.notes.some(n=>n.s===s&&n.p===drag.n.p))t.notes.push({s,l:1,p:drag.n.p});
   if(!drag.old&&t.inst!=="drums"){const p=pOf(t,a.r);if(p!==drag.n.p){drag.n.p=p;tap(t,p)}}draw()});
 const up=()=>{if(!drag)return;const t=T();if(drag.old&&!drag.moved)t.notes.splice(t.notes.indexOf(drag.n),1);drag=null;$("undo").disabled=false;draw();save()};
 cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
@@ -258,13 +277,14 @@ const clock=()=>{const x=Math.round(passes()*STEPS()*15/S.bpm);return Math.floor
 const opt=(el,list)=>{el.replaceChildren(...list.map(([v,t])=>new Option(t,v)))};
 const label=(t,i)=>t.inst==="sample"&&t.sname?t.sname:INST[t.inst][0];
 function btn(txt,on,fn,c,cls=""){const b=document.createElement("button");b.className="b "+cls;b.textContent=txt;b.setAttribute("aria-pressed",!!on);if(c)b.style.setProperty("--c",c);b.onclick=fn;return b}
-function bars(){$("bars").replaceChildren(...Array.from({length:S.bars},(_,i)=>btn("Bar "+(i+1),i===bar,()=>{bar=i;hold=playing;bars();draw()})))}
+function bars(){$("bars").replaceChildren(...Array.from({length:S.bars},(_,i)=>btn(wide?i+1:"Bar "+(i+1),i===bar,()=>{bar=i;hold=playing;bars();draw()})))}
 function parts(){
   $("parts").replaceChildren(...PN.map((n,i)=>btn(partUsed(i)?"Part "+n:n+": empty",i===S.part,()=>{setPart(i);hold=false;ui();save()})));
   $("adds").replaceChildren(...PN.map((n,i)=>{const b=btn("+ "+n,false,()=>{if(S.order.length>=16)return say("16 is the longest order");mark();S.order.push(i);ui();save()});b.disabled=!partUsed(i);return b}));
   $("order").replaceChildren(...S.order.map((k,i)=>{const b=btn(PN[k],false,()=>{if(S.order.length<2)return say("A song needs at least one part");mark();S.order.splice(i,1);ui();save()},COL[k]);b.setAttribute("aria-label","Part "+PN[k]+", tap to take it out");return b}));
 }
 function ui(){
+  if(zoom>S.bars)zoom=S.bars;$("zoom").textContent=VB()+(VB()>1?" bars":" bar");
   parts();$("songon").textContent=S.song?"Play: whole song":"Play: only this part";$("songon").setAttribute("aria-pressed",S.song);$("copya").disabled=S.part===0;$("copya").textContent=S.part?"Copy A into "+PN[S.part]:"Copy A";$("fill").textContent="Write part "+PN[S.part];
   $("space").value=S.space;$("songlen").textContent="Song length "+clock()+(S.climb?", with Climb on":"");
   sel=Math.min(sel,S.tracks.length-1);bar=Math.min(bar,S.bars-1);const t=T(),dr=t.inst==="drums";
@@ -273,7 +293,7 @@ function ui(){
   $("slots").replaceChildren(...S.tracks.map((x,i)=>btn(label(x),i===sel,()=>{sel=i;ui()},COL[i%8],x.mute?"off":"")),...(S.tracks.length<MAXT?[btn("+ Add",false,()=>{mark();const have=S.tracks.map(t=>t.inst);S.tracks.push(mk(["guitar","flute","strings","piano","bell","accordion","cimbalom","brass","pad","lead","bass","drums","organ"].find(k=>!have.includes(k))||"lead"));sel=S.tracks.length-1;ui();save()})]:[]));
   bars();$("inst").value=t.inst;$("vol").value=t.vol;$("echo").value=t.echo;$("tone").value=t.tone;$("base").value=t.base;
   $("basewrap").hidden=t.inst!=="sample";$("padwrap").hidden=!dr;$("mute").textContent=t.mute?"Unmute":"Mute";$("mute").setAttribute("aria-pressed",t.mute);
-  $("load").textContent=dr?"Load on this pad":t.sname?"Load another":"Load my sample";
+  $("load").textContent=dr?"Load on this pad":t.sname?"Load":"Load";
   $("up").disabled=$("down").disabled=dr;$("earlier").disabled=sel===0;$("remove").disabled=S.tracks.length===1;$("undo").disabled=!undo.length;
   $("key").value=S.key;$("scale").value=S.scale;$("bpm").value=S.bpm;$("bpmv").textContent=S.bpm;$("swing").value=S.swing;$("swv").textContent=S.swing;$("nbars").value=S.bars;
   $("climb").setAttribute("aria-pressed",S.climb);$("climb").textContent=S.climb?"Climb: ON":"Climb: OFF";
@@ -323,7 +343,7 @@ async function useSample(ab,name){
   if(!dr){if(t.inst!=="sample"){const d=INST.sample[2]-INST[t.inst][2];allNotes(t).forEach(n=>n.p+=12*d);t.inst="sample"}t.sname=name.slice(0,18);got=noteOf(b);if(got>=36&&got<=96)t.base=got;else got=null}
   const k=sampKey(t,pad);buf[k]=b;dbPut(k,ab);ui();save();tap(t,dr?pad:t.base);say(got?"Sample loaded. It sounds like "+nm(got)+".":"Sample loaded")}
 async function loadSamples(){for(const t of S.tracks){const ks=t.inst==="drums"?PADS.map((_,i)=>t.id+":"+i):t.inst==="sample"?[t.id]:[];for(const k of ks){if(buf[k])continue;const ab=await dbGet(k);if(ab)try{buf[k]=prep(await new OfflineAudioContext(1,1,44100).decodeAudioData(ab.slice(0)))}catch{}}}}
-$("inst").onchange=e=>{mark();const t=T(),was=t.inst;t.inst=e.target.value;if((was==="drums")!==(t.inst==="drums")){t.notes=[];delete t.P}else if(was!=="drums"){const d=INST[t.inst][2]-INST[was][2];allNotes(t).forEach(n=>n.p+=12*d)}delete t.motif;ui();save();if(t.inst==="sample"&&!buf[t.id])say("Now tap Load my sample")};
+$("inst").onchange=e=>{mark();const t=T(),was=t.inst;t.inst=e.target.value;if((was==="drums")!==(t.inst==="drums")){t.notes=[];delete t.P}else if(was!=="drums"){const d=INST[t.inst][2]-INST[was][2];allNotes(t).forEach(n=>n.p+=12*d)}delete t.motif;ui();save();if(t.inst==="sample"&&!buf[t.id])say("Now tap Load or Record")};
 for(const k of["vol","echo","tone"]){$(k).oninput=e=>{T()[k]=+e.target.value;retune();save()};$(k).onpointerdown=mark}
 $("base").onchange=e=>{mark();T().base=+e.target.value;save()};
 $("key").onchange=e=>{mark();let d=+e.target.value-S.key;S.tracks.forEach(t=>t.inst!=="drums"&&allNotes(t).forEach(n=>n.p+=d));S.key=+e.target.value;ui();save()};
@@ -341,7 +361,7 @@ addEventListener("keydown",e=>{if(e.code==="Space"&&!/INPUT|TEXTAREA|SELECT|BUTT
 try{const x=JSON.parse(localStorage.getItem("mini-melody"));if(x?.v===1&&x.tracks?.length)S=norm(x)}catch{}
 if(!S)preset("roll");
 show("melody");
-shelf();loadSamples();
+shelf();loadSamples();view();
 document.fonts?.ready.then(draw);
 window.miniMelody={note,code,setPart,noteOf,prep,buf,midiBytes,renderWav,openMidi,preset,ui,get S(){return S}};
 if("serviceWorker"in navigator&&location.hostname.endsWith("github.io"))navigator.serviceWorker.register("sw.js").catch(()=>{});

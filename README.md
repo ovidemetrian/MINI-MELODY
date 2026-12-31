@@ -7,6 +7,7 @@
 ## What it does
 
 - **Melody:** a 16-step grid over 1, 2 or 4 bars, locked to the key you choose. Tap for a note, drag right to make it longer, tap it again to remove it.
+- **Wide desk:** the app stays upright until you tap the corner icon. Sideways, it opens into a wide desk with two octaves, up to four bars and every instrument on one screen.
 - **Sounds:** up to twelve instruments, from rolling bass, synth lead, warm pad, bell, piano, guitar, cimbalom, accordion, organ, strings, brass, pan flute and drums. Load a sample or record one with the microphone: the app trims the silence and finds its note.
 - **Song:** four parts, A to D, put in any order and repeated into a full piece.
 - **Style:** three starting points (Rolling 77, Slow climb, Oravița), six scales including Romanian minor, speed, swing and space.

@@ -16,12 +16,12 @@
 @font-face{font-family:"Space Grotesk";font-weight:500;src:url(fonts/space-grotesk-500-latin-ext.woff2) format("woff2");unicode-range:U+0100-024F,U+1E00-1EFF}
 @font-face{font-family:"Space Grotesk";font-weight:700;src:url(fonts/space-grotesk-700-latin.woff2) format("woff2")}
 @font-face{font-family:"Space Grotesk";font-weight:700;src:url(fonts/space-grotesk-700-latin-ext.woff2) format("woff2");unicode-range:U+0100-024F,U+1E00-1EFF}
-:root{color-scheme:dark;--s:min(calc(100vw - 16px),calc(100svh - 168px),720px)}
+:root{color-scheme:dark;--vw:100vw;--vh:100svh;--s:min(calc(var(--vw) - 16px),calc(var(--vh) - 180px),720px)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:#0d1f5c;color:#fff;font:500 15px/1.35 "Space Grotesk",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
-#app{position:relative;z-index:1;width:var(--s);height:100svh;margin:auto;display:flex;flex-direction:column;justify-content:center;gap:10px}
+#app{position:relative;z-index:1;width:var(--s);height:var(--vh);margin:auto;display:flex;flex-direction:column;justify-content:center;gap:10px}
 h1{margin:0;font-size:24px;line-height:32px;font-weight:700}
 #stage{width:var(--s);height:var(--s);container-type:size;background:#070b1ee0;border:1px solid #ffffff38;border-radius:14px;display:flex;flex-direction:column;overflow:hidden}
 #tabs{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid #ffffff2e}
@@ -38,6 +38,9 @@ h1{margin:0;font-size:24px;line-height:32px;font-weight:700}
 #chips .b{flex:none;min-height:36px;border-left:6px solid var(--c)}
 #chips [aria-pressed=true]{background:var(--c);color:#070b1e;border-color:var(--c)}
 #grid{flex:1;min-height:0;width:100%;touch-action:none;border-radius:8px;display:block;cursor:pointer}
+#slots .b{padding:0 3px;font-size:12.5px}
+.wide .page:not(#p-melody) .b{white-space:normal;line-height:1.15}
+.wide #p-melody .row{gap:4px}.wide #p-melody .row .b{padding:0;font-size:12px}
 #order{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}#order .b{padding:0;border-bottom:4px solid var(--c)}
 #slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 #slots .b{border-left:6px solid var(--c,#ffffff45)}
@@ -55,32 +58,51 @@ p{margin:0;font-size:14px}
 .red{background:#74091c;--d:#3d030d}.yel{background:linear-gradient(#f4b322,#d97a06);--d:#7d4300}.blu{background:#0d2a78;--d:#05123a}
 #msg{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;max-width:92vw;padding:10px 16px;border-radius:10px;background:#fff;color:#0b1230;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
 #msg.show{opacity:1}
-/* phone on its side: the same square, scaled to the height, title on the left, keys on the right */
-#app.side{width:100%;padding:0 12px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-content:center;align-items:center;gap:16px}
-.side h1{justify-self:end;text-align:right}
-.side #hold{width:calc(396px*var(--k));height:calc(396px*var(--k))}
-.side #stage{width:396px;height:396px;transform:scale(var(--k));transform-origin:0 0}
-.side #keys{grid-template-columns:1fr;width:min(100%,170px);gap:16px;padding-top:28px}
-.side .key{height:56px}
+#head{display:flex;align-items:center;justify-content:space-between}
+#turn{width:44px;height:44px;padding:8px;border:1px solid #ffffff59;border-radius:11px;background:#070b1ea6;color:#fff;cursor:pointer}
+#turn svg{display:block;width:100%;height:100%}
+#zoom{display:none}
+/* the wide desk: opened with the corner icon */
+.wide #app{width:100%;height:100%;padding:8px;display:grid;grid-template-columns:minmax(0,1fr) 134px;grid-template-rows:minmax(0,1fr) auto;gap:8px 10px}
+.wide #stage{width:auto;height:auto;grid-row:1/3}
+.wide #head{grid-area:2/2;justify-content:flex-end}.wide h1{display:none}
+.wide #keys{grid-area:1/2;grid-template-columns:1fr;align-content:center;gap:15px;padding-top:40px}
+.wide .key{height:min(60px,16vh);height:min(60px,calc(var(--vh)*.155))}
+.wide #badge{right:8px;top:8px}
+.wide #tabs button{height:36px}
+.wide .page{display:grid;align-content:start;gap:7px 10px}
+.wide .b{min-height:36px;padding:0 5px}
+.wide #p-inst,.wide #p-song,.wide #p-feel,.wide #p-send{grid-auto-rows:minmax(50px,auto);gap:10px 14px;padding:12px}
+.wide #p-inst .row .b,.wide #p-song .row .b,.wide #p-feel .b,.wide #p-send .b,.wide #songon{min-height:48px;padding:0 2px}
+.wide #p-inst .row,.wide #p-song .row,.wide #p-feel .row,.wide #p-send .row,.wide .page label,.wide .page p{align-self:center}
+.wide #p-melody{grid-template-columns:116px 148px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;align-content:stretch;overflow:hidden}
+.wide #chips{grid-row:1/3;flex-direction:column;overflow:hidden auto}
+.wide #grid{grid-column:2/4;height:100%}
+.wide #zoom{display:block}
+.wide #p-inst{grid-template-columns:116px repeat(2,minmax(0,1fr))}
+.wide #slots{grid-row:1/7;grid-template-columns:1fr;align-content:start}
+.wide #p-song,.wide #p-feel,.wide #p-send{grid-template-columns:repeat(2,minmax(0,1fr))}
+.wide #style{grid-row:span 2;height:100%}
+.wide #order{align-self:center}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div class="ovi-warmcool" aria-hidden="true"><div class="blob a"></div><div class="blob b"></div><div class="blob c"></div><div class="rays"></div><span class="spark" style="left:12%;top:18%"></span><span class="spark" style="left:28%;top:78%;animation-delay:1.3s"></span><span class="spark" style="left:66%;top:63%;animation-delay:.7s"></span><span class="spark" style="left:84%;top:24%;animation-delay:2.9s"></span></div>
 <main id="app">
-<h1>Mini Melody</h1>
-<div id="hold"><div id="stage">
+<div id="head"><h1>Mini Melody</h1><button id="turn" aria-label="Turn sideways"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="14" rx="1.6"/><path d="M14 13h5.4A1.6 1.6 0 0 1 21 14.6v4.8a1.6 1.6 0 0 1-1.6 1.6H8.6"/><path d="M14.500 4.500c2.600 0 4 1.500 4 4M16.700 7l1.800 1.900L20.400 7"/></svg></button></div>
+<div id="stage">
  <div id="tabs" role="tablist"><button role="tab" data-p="melody">Melody</button><button role="tab" data-p="inst">Sounds</button><button role="tab" data-p="song">Song</button><button role="tab" data-p="feel">Style</button><button role="tab" data-p="send">Send</button></div>
  <section class="page" id="p-melody">
   <div id="chips"></div>
   <canvas id="grid" aria-label="Note grid. Tap to add a note, drag right to make it longer, tap a note to remove it."></canvas>
   <div class="row" id="bars"></div>
-  <div class="row"><button class="b" id="down">Lower</button><button class="b" id="up">Higher</button><button class="b" id="copybar">Repeat</button><button class="b" id="clear">Clear</button><button class="b" id="undo">Undo</button></div>
+  <div class="row"><button class="b" id="down">Lower</button><button class="b" id="up">Higher</button><button class="b" id="copybar">Repeat</button><button class="b" id="clear">Clear</button><button class="b" id="undo">Undo</button><button class="b" id="zoom"></button></div>
  </section>
  <section class="page" id="p-inst" hidden>
   <div id="slots"></div>
   <label>Sound<select id="inst"></select></label>
-  <div class="row"><button class="b" id="load">Load my sample</button><button class="b" id="rec">Record</button><button class="b" id="mute">Mute</button></div>
+  <div class="row"><button class="b" id="load">Load</button><button class="b" id="rec">Record</button><button class="b" id="mute">Mute</button></div>
   <label id="padwrap">Drum pad<select id="pad"></select></label>
   <label id="basewrap">Sample note<select id="base"></select></label>
   <label>Volume<input type="range" id="vol" min="0" max="1" step=".01"></label>
@@ -110,19 +132,19 @@ p{margin:0;font-size:14px}
  </section>
  <section class="page" id="p-send" hidden>
   <label>Song name<input type="text" id="name" maxlength="60"></label>
-  <div class="row"><select id="shelf" aria-label="Saved songs" style="flex:2"></select><button class="b" id="keep">Keep this song</button></div>
+  <div class="row"><select id="shelf" aria-label="Saved songs" style="flex:2"></select><button class="b" id="keep">Keep song</button></div>
   <textarea id="style" aria-label="Style words for the song" maxlength="900"></textarea>
   <div class="row"><button class="b" id="savemid">Save MIDI</button><button class="b" id="savewav">Save WAV</button></div>
   <div class="row"><button class="b" id="copy">Copy note for Claude</button><button class="b" id="openmid">Open a MIDI file</button></div>
   <p>To make it a full song: tap Copy note for Claude and paste it in your Claude chat. Your melody travels inside it.</p>
  </section>
-</div></div>
+</div>
 <div id="keys"><button class="key red" id="stop">Stop</button><button class="key yel" id="play">Play</button><button class="key blu" id="idea">Idea</button></div>
 </main>
 <input type="file" id="fs" accept="audio/*" hidden><input type="file" id="fm" accept=".mid,.midi,audio/midi,audio/x-midi" hidden>
 <div id="msg" role="status"></div>
 <div id="badge" aria-hidden="true"><span class="bw"><span class="bt"><span class="b1">MADE BY&nbsp;</span><span class="b2">OVI</span><span class="b3">&nbsp;STYLE <span class="palm">🫴</span></span></span></span></div>
-<script type="application/json" id="about">{"title":"Mini Melody","tagline":"Add instruments, tap a small melody, and take it out as MIDI or WAV.","sections":[{"h":"How to use it","list":["Tap the grid to place a note. Drag right to make it longer. Tap it again to remove it.","Idea writes a new part for the instrument you are on, in the key you chose. Undo brings the old one back.","Repeat copies the bar you see into every bar.","Sounds: up to twelve instruments. Load a sample or record one with the microphone. The app trims the silence and finds its note."]},{"h":"Building a song","list":["Song has four parts, A to D. Write one, or copy A and change it.","Put the parts in order with the + keys, and choose Play: whole song.","Climb, in Style, brings the instruments in one at a time, in the order they are listed.","Keep this song, in Send, stores it on your device."]},{"h":"Turning it into a full production","list":["Tap Copy note for Claude and paste it in a Claude chat with the Suno connector on. The melody is inside the note.","Save MIDI and Save WAV work with any other music tool."]},{"h":"How it was made","p":"One page of web audio: every built-in sound is synthesized live, and your samples and recordings stay on your own device."}],"links":[{"label":"Ovi Style kit","url":"https://ovidemetrian.github.io/Ovi-Style-/"}],"credit":"<b>Design by Ovi Demetrian</b><br>built with Claude"}</script>
+<script type="application/json" id="about">{"title":"Mini Melody","tagline":"Add instruments, tap a small melody, and take it out as MIDI or WAV.","sections":[{"h":"How to use it","list":["Tap the grid to place a note. Drag right to make it longer. Tap it again to remove it.","Idea writes a new part for the instrument you are on, in the key you chose. Undo brings the old one back.","Repeat copies the bar you are on into every bar.","The corner icon opens the wide desk: more notes, more bars and all your instruments on one screen. Tap it again to come back.","Sounds: up to twelve instruments. Load a sample or record one with the microphone. The app trims the silence and finds its note."]},{"h":"Building a song","list":["Song has four parts, A to D. Write one, or copy A and change it.","Put the parts in order with the + keys, and choose Play: whole song.","Climb, in Style, brings the instruments in one at a time, in the order they are listed.","Keep song, in Send, stores it on your device."]},{"h":"Turning it into a full production","list":["Tap Copy note for Claude and paste it in a Claude chat with the Suno connector on. The melody is inside the note.","Save MIDI and Save WAV work with any other music tool."]},{"h":"How it was made","p":"One page of web audio: every built-in sound is synthesized live, and your samples and recordings stay on your own device."}],"links":[{"label":"Ovi Style kit","url":"https://ovidemetrian.github.io/Ovi-Style-/"}],"credit":"<b>Design by Ovi Demetrian</b><br>built with Claude"}</script>
 <script src="app.js"></script>
 <script src="ovi-style-badge.js"></script>
 <script src="about.js"></script>
