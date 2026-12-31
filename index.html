@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mini Melody</title>
+<meta name="claude:search" content="Mini Melody is a small music sequencer. Add instruments, tap notes into a grid, load your own samples or a MIDI file, and save the result as MIDI or WAV. A square stage on a warm-to-blue glowing background with three big coloured keys: stop, play and idea.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d1f5c">
+<meta name="description" content="Add instruments, tap a small melody, save it as MIDI or WAV.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="warm-cool-lava.css">
+<link rel="stylesheet" href="ovi-style-badge.css">
+<style>
+@font-face{font-family:"Space Grotesk";font-weight:500;src:url(fonts/space-grotesk-500-latin.woff2) format("woff2")}
+@font-face{font-family:"Space Grotesk";font-weight:500;src:url(fonts/space-grotesk-500-latin-ext.woff2) format("woff2");unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:"Space Grotesk";font-weight:700;src:url(fonts/space-grotesk-700-latin.woff2) format("woff2")}
+@font-face{font-family:"Space Grotesk";font-weight:700;src:url(fonts/space-grotesk-700-latin-ext.woff2) format("woff2");unicode-range:U+0100-024F,U+1E00-1EFF}
+:root{color-scheme:dark;--s:min(calc(100vw - 16px),calc(100svh - 168px),720px)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:#0d1f5c;color:#fff;font:500 15px/1.35 "Space Grotesk",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#app{position:relative;z-index:1;width:var(--s);height:100svh;margin:auto;display:flex;flex-direction:column;justify-content:center;gap:10px}
+h1{margin:0;font-size:24px;line-height:32px;font-weight:700}
+#stage{width:var(--s);height:var(--s);container-type:size;background:#070b1ee0;border:1px solid #ffffff38;border-radius:14px;display:flex;flex-direction:column;overflow:hidden}
+#tabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid #ffffff2e}
+#tabs button{height:44px;border:0;background:none;color:#ffffffb8;font:700 14px "Space Grotesk",sans-serif;cursor:pointer}
+#tabs [aria-selected=true]{color:#fff;box-shadow:inset 0 -3px #f4b322}
+.page{flex:1;min-height:0;padding:8px;display:flex;flex-direction:column;gap:8px;overflow:auto}
+.row{display:flex;gap:6px;align-items:center}
+.row>*{flex:1}
+.b{min-height:40px;padding:0 8px;border:1px solid #ffffff45;border-radius:9px;background:#ffffff17;color:#fff;font:700 13px "Space Grotesk",sans-serif;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b[aria-pressed=true]{background:#f4b322;color:#1a1000;border-color:#f4b322}
+.b:disabled{opacity:.4}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:none}
+#chips .b{flex:none;min-height:36px;border-left:6px solid var(--c)}
+#chips [aria-pressed=true]{background:var(--c);color:#070b1e;border-color:var(--c)}
+#grid{flex:1;min-height:0;width:100%;touch-action:none;border-radius:8px;display:block;cursor:pointer}
+#slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#slots .b{border-left:6px solid var(--c,#ffffff45)}
+#slots [aria-pressed=true]{background:var(--c);color:#070b1e;border-color:var(--c)}
+#slots .off{opacity:.45;text-decoration:line-through}
+label{display:grid;grid-template-columns:92px 1fr;align-items:center;gap:8px;font-size:14px}
+select,textarea,input[type=text]{width:100%;min-height:40px;padding:6px 10px;border:1px solid #ffffff45;border-radius:9px;background:#141b3d;color:#fff;font:500 16px "Space Grotesk",sans-serif}
+textarea{resize:none;flex:1;min-height:60px;font-size:15px;line-height:1.35}
+input[type=range]{width:100%;height:32px;accent-color:#f4b322;margin:0}
+p{margin:0;font-size:14px}
+#keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.key{height:60px;border:0;border-radius:14px;color:#fff;font:700 19px "Space Grotesk",sans-serif;cursor:pointer;text-shadow:0 1px 2px #0009;box-shadow:inset 0 2px 2px #ffffff66,inset 0 -5px 8px #0006,0 6px 0 var(--d),0 10px 16px #0008;transition:transform .06s,box-shadow .06s}
+.key:active{transform:translateY(5px);box-shadow:inset 0 2px 5px #0008,0 1px 0 var(--d)}
+.key.on{box-shadow:inset 0 2px 2px #ffffff66,inset 0 -5px 8px #0004,0 6px 0 var(--d),0 0 26px 6px #f4b322b0}
+.red{background:#74091c;--d:#3d030d}.yel{background:linear-gradient(#f4b322,#d97a06);--d:#7d4300}.blu{background:#0d2a78;--d:#05123a}
+#msg{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;max-width:92vw;padding:10px 16px;border-radius:10px;background:#fff;color:#0b1230;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+#msg.show{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="ovi-warmcool" aria-hidden="true"><div class="blob a"></div><div class="blob b"></div><div class="blob c"></div><div class="rays"></div><span class="spark" style="left:12%;top:18%"></span><span class="spark" style="left:28%;top:78%;animation-delay:1.3s"></span><span class="spark" style="left:66%;top:63%;animation-delay:.7s"></span><span class="spark" style="left:84%;top:24%;animation-delay:2.9s"></span></div>
+<main id="app">
+<h1>Mini Melody</h1>
+<div id="stage">
+ <div id="tabs" role="tablist"><button role="tab" data-p="melody">Melody</button><button role="tab" data-p="inst">Instruments</button><button role="tab" data-p="feel">Style</button><button role="tab" data-p="send">Send</button></div>
+ <section class="page" id="p-melody">
+  <div id="chips"></div>
+  <canvas id="grid" aria-label="Note grid. Tap to add a note, drag right to make it longer, tap a note to remove it."></canvas>
+  <div class="row" id="bars"></div>
+  <div class="row"><button class="b" id="down">Lower</button><button class="b" id="up">Higher</button><button class="b" id="copybar">Repeat</button><button class="b" id="clear">Clear</button><button class="b" id="undo">Undo</button></div>
+ </section>
+ <section class="page" id="p-inst" hidden>
+  <div id="slots"></div>
+  <label>Sound<select id="inst"></select></label>
+  <div class="row"><button class="b" id="load">Load my sample</button><button class="b" id="mute">Mute</button></div>
+  <label id="padwrap">Drum pad<select id="pad"></select></label>
+  <label id="basewrap">Sample note<select id="base"></select></label>
+  <label>Volume<input type="range" id="vol" min="0" max="1" step=".01"></label>
+  <label>Echo<input type="range" id="echo" min="0" max="1" step=".01"></label>
+  <label>Brightness<input type="range" id="tone" min="0" max="1" step=".01"></label>
+  <div class="row"><button class="b" id="earlier">Move earlier</button><button class="b" id="remove">Remove</button></div>
+ </section>
+ <section class="page" id="p-feel" hidden>
+  <div class="row" id="presets"></div>
+  <label>Key<select id="key"></select></label>
+  <label>Scale<select id="scale"></select></label>
+  <label><span>Speed <b id="bpmv"></b></span><input type="range" id="bpm" min="60" max="180" step="1"></label>
+  <label><span>Swing <b id="swv"></b></span><input type="range" id="swing" min="0" max="60" step="1"></label>
+  <label>Length<select id="nbars"><option value="1">1 bar</option><option value="2">2 bars</option><option value="4">4 bars</option></select></label>
+  <button class="b" id="climb">Climb: instruments join one by one</button>
+  <p id="climbnote"></p>
+ </section>
+ <section class="page" id="p-send" hidden>
+  <label>Song name<input type="text" id="name" maxlength="60"></label>
+  <label>Repeat<select id="loops"><option value="1">1 time</option><option value="2">2 times</option><option value="4">4 times</option><option value="8">8 times</option></select></label>
+  <textarea id="style" aria-label="Style words for the song" maxlength="900"></textarea>
+  <div class="row"><button class="b" id="savemid">Save MIDI</button><button class="b" id="savewav">Save WAV</button></div>
+  <div class="row"><button class="b" id="copy">Copy note for Claude</button><button class="b" id="openmid">Open a MIDI file</button></div>
+  <p>To make it a full song: save the MIDI, paste the note in your Claude chat, then drop the file in the Suno box that opens there.</p>
+ </section>
+</div>
+<div id="keys"><button class="key red" id="stop">Stop</button><button class="key yel" id="play">Play</button><button class="key blu" id="idea">Idea</button></div>
+</main>
+<input type="file" id="fs" accept="audio/*" hidden><input type="file" id="fm" accept=".mid,.midi,audio/midi,audio/x-midi" hidden>
+<div id="msg" role="status"></div>
+<div id="badge" aria-hidden="true"><span class="bw"><span class="bt"><span class="b1">MADE BY&nbsp;</span><span class="b2">OVI</span><span class="b3">&nbsp;STYLE <span class="palm">🫴</span></span></span></span></div>
+<script type="application/json" id="about">{"title":"Mini Melody","tagline":"Add instruments, tap a small melody, and take it out as MIDI or WAV.","sections":[{"h":"How to use it","list":["Tap the grid to place a note. Drag right to make it longer. Tap it again to remove it.","Idea writes a new part for the instrument you are on, in the key you chose. Undo brings the old one back.","Instruments: up to eight. Load your own guitar, voice or drum sample on any of them.","Repeat copies the bar you see into every bar.","Climb brings the instruments in one at a time, in the order they are listed.","Save MIDI for the notes, Save WAV for the sound."]},{"h":"Turning it into a full song","list":["Save the MIDI and copy the note.","Paste the note in Claude, with the Suno connector on.","Drop the MIDI file in the Suno box that opens."]},{"h":"How it was made","p":"One page of web audio: every built-in sound is synthesized live, and your samples stay on your own device."}],"links":[{"label":"Ovi Style kit","url":"https://ovidemetrian.github.io/Ovi-Style-/"}],"credit":"<b>Design by Ovi Demetrian</b><br>built with Claude"}</script>
+<script src="app.js"></script>
+<script src="ovi-style-badge.js"></script>
+<script src="about.js"></script>
+</body>
+</html>
