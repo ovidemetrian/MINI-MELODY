@@ -7,18 +7,27 @@
 ## What it does
 
 - **Melody:** a 16-step grid over 1, 2 or 4 bars, locked to the key you choose. Tap for a note, drag right to make it longer, tap it again to remove it.
-- **Instruments:** up to eight, from rolling bass, synth lead, warm pad, bell, guitar, organ, pan flute and drums. Load your own sample on any of them, or on a single drum pad.
-- **Style:** three starting points (Rolling 77, Slow climb, Oravița), six scales including Romanian minor, speed and swing.
+- **Sounds:** up to twelve instruments, from rolling bass, synth lead, warm pad, bell, piano, guitar, cimbalom, accordion, organ, strings, brass, pan flute and drums. Load a sample or record one with the microphone: the app trims the silence and finds its note.
+- **Song:** four parts, A to D, put in any order and repeated into a full piece.
+- **Style:** three starting points (Rolling 77, Slow climb, Oravița), six scales including Romanian minor, speed, swing and space.
 - **Climb:** the instruments join one at a time until the full band is playing.
 - **Idea:** writes a new part for the instrument you are on.
-- **Send:** save MIDI, save WAV, or open a MIDI file. The MIDI can go on to any music tool that reads it.
+- **Send:** save MIDI, save WAV, open a MIDI file, or copy a note that carries the whole melody as a short code.
 
-Every built-in sound is synthesized live in the browser. Samples stay on your own device.
+Every built-in sound is synthesized live in the browser. Samples and recordings stay on your own device.
+
+## The melody code
+
+*Copy note for Claude* puts the notes in the text itself. `code2mid.py` turns that code back into a MIDI file, with a check number that catches any character lost on the way:
+
+```
+python3 code2mid.py code.txt song.mid
+```
 
 ## Next
 
-- Record a sample straight from the microphone
-- More than one pattern, chained into a full song
+- Volume and brightness that move over the length of a song
+- Songs shared from one phone to another by link
 
 ## Made with
 
